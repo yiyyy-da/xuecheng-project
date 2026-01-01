@@ -11,3 +11,5 @@ Content-Type: application/json
 ###
 GET http://{{content_host}}/content/course-category/tree-nodes
 
+###新增课程
+POST http://{{content_host}}/content/course
