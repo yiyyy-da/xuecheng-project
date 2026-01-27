@@ -5,16 +5,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xuecheng.base.exception.XueChengPlusException;
 import com.xuecheng.base.model.PageParams;
 import com.xuecheng.base.model.PageResult;
-import com.xuecheng.content.mapper.CourseBaseMapper;
-import com.xuecheng.content.mapper.CourseCategoryMapper;
-import com.xuecheng.content.mapper.CourseMarketMapper;
+import com.xuecheng.content.mapper.*;
 import com.xuecheng.content.model.dto.AddCourseDto;
 import com.xuecheng.content.model.dto.CourseBaseInfoDto;
 import com.xuecheng.content.model.dto.EditCourseDto;
 import com.xuecheng.content.model.dto.QueryCourseParamsDto;
-import com.xuecheng.content.model.po.CourseBase;
-import com.xuecheng.content.model.po.CourseCategory;
-import com.xuecheng.content.model.po.CourseMarket;
+import com.xuecheng.content.model.po.*;
 import com.xuecheng.content.service.CourseBaseInfoService;
 import com.xuecheng.content.service.CourseCategoryService;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +35,15 @@ public class CourseBaseInfoServiceImpl implements CourseBaseInfoService {
 
     @Autowired
     CourseMarketMapper courseMarketMapper;
+
+    @Autowired
+    TeachplanMapper teachplanMapper;
+
+    @Autowired
+    TeachplanMediaMapper teachplanMediaMapper;
+
+    @Autowired
+    CourseTeacherMapper courseTeacherMapper;
 
 
     @Override
@@ -196,6 +201,31 @@ public class CourseBaseInfoServiceImpl implements CourseBaseInfoService {
         return courseBaseInfo;
     }
 
+    @Override
+    public void deleteCourseBase(Long companyId,Long courseId) {
+
+        CourseBase courseBase = courseBaseMapper.selectById(courseId);
+        if (!courseBase.getCompanyId().equals(companyId)) {
+            XueChengPlusException.cast("只能删除本机构的课程");
+        }
+        if (StringUtils.equals(courseBase.getStatus(), "203002")) {
+            XueChengPlusException.cast("课程为审核状态为未提交时，方能删除");
+        }
+        //删除基本 信息
+        courseBaseMapper.deleteById(courseId);
+        //删除营销信息
+        courseMarketMapper.deleteById(courseId);
+        //删除课程计划
+        teachplanMapper.delete(new LambdaQueryWrapper<Teachplan>()
+                .eq(Teachplan::getCourseId, courseId));
+        //删除课程媒资
+        teachplanMediaMapper.delete(new LambdaQueryWrapper<TeachplanMedia>()
+                .eq(TeachplanMedia::getCourseId, courseId));
+        //删除课程教师
+        courseTeacherMapper.delete(new LambdaQueryWrapper<CourseTeacher>()
+                .eq(CourseTeacher::getCourseId, courseId));
+
+    }
     //保存课程营销信息
     private int saveCourseMarket(CourseMarket courseMarketNew) {
         //收费规则

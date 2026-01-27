@@ -11,4 +11,9 @@ public interface TeachplanService {
 
     public void saveTeachplan(SaveTeachplanDto teachplanDto);
 
+    void deleteTeachplanById(Long id);
+
+    void moveupTeachplan(Long id);
+
+    void movedownTeachplan(Long id);
 }

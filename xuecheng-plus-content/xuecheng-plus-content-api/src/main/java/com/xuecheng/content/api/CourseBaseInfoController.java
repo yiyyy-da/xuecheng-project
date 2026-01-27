@@ -68,6 +68,14 @@ public class CourseBaseInfoController {
 
     }
 
+    @ApiOperation("删除课程基础信息")
+    @DeleteMapping("/course/{courseId}")
+    public void deleteCourseBase(@PathVariable Long courseId){
+
+       Long companyId = 1232141425L;
+        courseBaseInfoService.deleteCourseBase(companyId,courseId);
+    }
+
 
 
 }

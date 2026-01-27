@@ -19,4 +19,5 @@ public interface CourseBaseInfoService {
 
     public CourseBaseInfoDto updateCourseBase(Long companyId, EditCourseDto dto);
 
+    void deleteCourseBase(Long companyId,Long courseId);
 }

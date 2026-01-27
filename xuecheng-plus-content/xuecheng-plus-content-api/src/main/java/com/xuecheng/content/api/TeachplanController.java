@@ -31,4 +31,24 @@ public class TeachplanController {
             teachplanService.saveTeachplan(teachplan);
     }
 
+    //删除课程计划
+    @ApiOperation("根基Id删除课程计划")
+    @DeleteMapping("/teachplan/{id}")
+    public void deleteTeachPlanById(@PathVariable("id") Long id) {
+
+        teachplanService.deleteTeachplanById(id);
+    }
+
+    @ApiOperation("课程计划排序")
+    @PostMapping("/teachplan/{move}/{id}")
+    public void orderByTeachplan(@PathVariable("move") String move,@PathVariable("id") Long id) {
+        if(move.equals("moveup")){
+            teachplanService.moveupTeachplan(id);
+        }else{
+            teachplanService.movedownTeachplan(id);
+        }
+
+    }
+
+
 }

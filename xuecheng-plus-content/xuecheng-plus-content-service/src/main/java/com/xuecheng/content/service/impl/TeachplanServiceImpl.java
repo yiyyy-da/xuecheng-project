@@ -1,6 +1,7 @@
 package com.xuecheng.content.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.xuecheng.base.exception.XueChengPlusException;
 import com.xuecheng.content.mapper.TeachplanMapper;
 import com.xuecheng.content.model.dto.SaveTeachplanDto;
 import com.xuecheng.content.model.dto.TeachplanDto;
@@ -9,6 +10,7 @@ import com.xuecheng.content.service.TeachplanService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -50,7 +52,75 @@ public class TeachplanServiceImpl implements TeachplanService {
 
     }
 
-  public int getTeachplanCount(long courseId,long parentId){
+    @Transactional
+    @Override
+    public void deleteTeachplanById(Long id) {
+
+        Teachplan teachplan = teachplanMapper.selectById(id);
+        //查询当前课程所有父节点的子节点
+        Integer count = teachplanMapper.selectCount(new LambdaQueryWrapper<Teachplan>().eq(Teachplan::getParentid, id));
+        if(count >0){
+            throw new XueChengPlusException("120409","课程计划信息还有子级信息，无法操作");
+        }else{
+            //删除课程计划
+            teachplanMapper.deleteById(id);
+            //删除课程计划媒资
+            teachplanMapper.delete(new LambdaQueryWrapper<Teachplan>().eq(Teachplan::getCourseId, id));
+        }
+
+    }
+
+    @Override
+    public void moveupTeachplan(Long id) {
+        Teachplan teachplan = teachplanMapper.selectById(id);
+        //查询具有相同父节点的课程计划，并按照排序号排序
+        List<Teachplan> teachplanList = teachplanMapper.selectList(
+                new LambdaQueryWrapper<Teachplan>()
+                        .eq(Teachplan::getCourseId, teachplan.getCourseId())
+                        .eq(Teachplan::getParentid, teachplan.getParentid())
+                        .orderByAsc(Teachplan::getOrderby));
+        //找到当前课程计划在列表中的位置
+        int index = teachplanList.indexOf(teachplan);
+        if (index > 0) {
+            //交换排序号
+            Teachplan teachplan1 = teachplanList.get(index - 1);
+            int orderby = teachplan1.getOrderby();
+            teachplan1.setOrderby(teachplan.getOrderby());
+            teachplan.setOrderby(orderby);
+            teachplanMapper.updateById(teachplan);
+            teachplanMapper.updateById(teachplan1);
+        }else{
+            XueChengPlusException.cast("没有可交换的计划");
+        }
+
+    }
+
+    @Override
+    public void movedownTeachplan(Long id) {
+        Teachplan teachplan = teachplanMapper.selectById(id);
+        //查询具有相同父节点的课程计划，并按照排序号排序
+        List<Teachplan> teachplanList = teachplanMapper.selectList(
+                new LambdaQueryWrapper<Teachplan>()
+                        .eq(Teachplan::getCourseId, teachplan.getCourseId())
+                        .eq(Teachplan::getParentid, teachplan.getParentid())
+                        .orderByAsc(Teachplan::getOrderby));
+        //找到当前课程计划在列表中的位置
+        int index = teachplanList.indexOf(teachplan);
+        if (index < teachplanList.size()-1) {
+            //交换排序号
+            Teachplan teachplan1 = teachplanList.get(index + 1);
+            int orderby = teachplan1.getOrderby();
+            teachplan1.setOrderby(teachplan.getOrderby());
+            teachplan.setOrderby(orderby);
+            teachplanMapper.updateById(teachplan);
+            teachplanMapper.updateById(teachplan1);
+        }else{
+            XueChengPlusException.cast("没有可交换的课程计划");
+        }
+
+    }
+
+    public int getTeachplanCount(long courseId,long parentId){
       LambdaQueryWrapper<Teachplan> queryWrapper = new LambdaQueryWrapper<>();
       queryWrapper.eq(Teachplan::getCourseId,courseId);
       queryWrapper.eq(Teachplan::getParentid,parentId);

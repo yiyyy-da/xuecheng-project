@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
    public RestErrorResponse customException(XueChengPlusException e) {
       log.error("【系统异常】{}",e.getErrMessage(),e);
-      return new RestErrorResponse(e.getErrMessage());
+      return new RestErrorResponse(e.getErrCode(),e.getErrMessage());
 
    }
 
