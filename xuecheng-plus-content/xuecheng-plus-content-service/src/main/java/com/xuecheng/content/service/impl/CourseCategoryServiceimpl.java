@@ -50,8 +50,6 @@ public class CourseCategoryServiceimpl implements CourseCategoryService {
                 }
         );
 
-
-
         return CourseCategoryList;
     }
 }

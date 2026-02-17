@@ -1,6 +1,6 @@
 
 ###
-POST http://{{content_host}}/content/course/list?pageNo=2&pageSize=10
+POST http://{{gateway_host}}/content/course/list?pageNo=2&pageSize=10
 Content-Type: application/json
 
 {
@@ -107,3 +107,13 @@ Content-Type: application/json
 ### 删除课程教师
 DELETE {{content_host}}/content/course/97
 
+
+### 上传文件
+POST {{media_host}}/media/upload/coursefile
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="filedata"; filename="1.jpg"
+Content-Type: application/octet-stream
+
+< F:\pg\1.jpg
