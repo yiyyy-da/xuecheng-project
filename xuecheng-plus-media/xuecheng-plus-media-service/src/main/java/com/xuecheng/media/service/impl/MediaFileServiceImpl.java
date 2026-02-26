@@ -9,10 +9,12 @@ import com.xuecheng.base.model.PageParams;
 import com.xuecheng.base.model.PageResult;
 import com.xuecheng.base.model.RestResponse;
 import com.xuecheng.media.mapper.MediaFilesMapper;
+import com.xuecheng.media.mapper.MediaProcessMapper;
 import com.xuecheng.media.model.dto.QueryMediaParamsDto;
 import com.xuecheng.media.model.dto.UploadFileParamsDto;
 import com.xuecheng.media.model.dto.UploadFileResultDto;
 import com.xuecheng.media.model.po.MediaFiles;
+import com.xuecheng.media.model.po.MediaProcess;
 import com.xuecheng.media.service.MediaFileService;
 import io.minio.*;
 import io.minio.errors.*;
@@ -56,6 +58,9 @@ public class MediaFileServiceImpl implements MediaFileService {
  MinioClient minioClient;
  @Autowired
  MediaFileService mediaFileService;
+ @Autowired
+ MediaProcessMapper mediaProcessMapper;
+
 
  //普通文件桶
  @Value("${minio.bucket.files}")
@@ -184,10 +189,47 @@ private String getMimeType(String extension){
     log.error("保存文件信息到数据库失败,{}",mediaFiles.toString());
     XueChengPlusException.cast("保存文件信息失败");
    }
+
+   //添加到待处理任务表
+   addWaitingTask(mediaFiles);
    log.debug("保存文件信息到数据库成功,{}",mediaFiles.toString());
 
   }
+
   return mediaFiles;
+
+ }
+
+ /**
+  * 添加待处理任务
+  * @param mediaFiles 媒资文件信息
+  */
+ private void addWaitingTask(MediaFiles mediaFiles){
+
+  //文件名称
+  String filename = mediaFiles.getFilename();
+ // 文件扩展名
+  String extension = filename.substring(filename.lastIndexOf("."));
+  //获取文件的 minetype
+  String mimeType = getMimeType(extension);
+  if(mimeType.equals("video/mp4")){ //如果是MP4视屏文件则写入待处理任务
+   MediaProcess mediaProcess = new MediaProcess();
+   BeanUtils.copyProperties(mediaFiles, mediaProcess);
+   mediaProcess.setStatus("1");//待处理
+    mediaProcess.setCreateDate(LocalDateTime.now()); //创建时间
+   mediaProcess.setUrl(null);
+   mediaProcess.setFailCount(0); //失败次数 默认0
+   mediaProcessMapper.insert(mediaProcess);
+  } else if (mimeType.equals("video/x-msvideo")) {
+   MediaProcess mediaProcess = new MediaProcess();
+   BeanUtils.copyProperties(mediaFiles, mediaProcess);
+   mediaProcess.setStatus("1");//待处理
+   mediaProcess.setCreateDate(LocalDateTime.now()); //创建时间
+   mediaProcess.setUrl(null);
+   mediaProcess.setFailCount(0); //失败次数 默认0
+   mediaProcessMapper.insert(mediaProcess);
+  }
+
 
  }
 
@@ -319,11 +361,11 @@ private String getMimeType(String extension){
           .collect(Collectors.toList());
   //=====合并=====
   //文件名称
-  String filename = uploadFileParamsDto.getFilename();
+  String fileName = uploadFileParamsDto.getFilename();
   //文件扩展名
-  String extension = uploadFileParamsDto.getFileType();
+  String extName = fileName.substring(fileName.lastIndexOf("."));
   //合并文件路径
-  String mergeFilePath = getFilePathByMd5(fileMd5, extension);
+  String mergeFilePath = getFilePathByMd5(fileMd5, extName);
 
   try {
    //合并文件
@@ -343,7 +385,7 @@ private String getMimeType(String extension){
   //下载合并后的文件
   File miniofile = downloadFileFromMinIO(bucket_Video, mergeFilePath);
   if(miniofile== null){
-   log.error("下载合并文件失败,fileMd5:{}",fileMd5);
+   log.debug("下载合并后文件失败,mergeFilePath:{}",mergeFilePath);
    return RestResponse.validfail(false, "下载合并文件失败。");
   }
 
@@ -421,41 +463,108 @@ private String getMimeType(String extension){
   return   fileMd5.substring(0,1) + "/" + fileMd5.substring(1,2) + "/" + fileMd5 + "/" +fileMd5 +fileExt;
  }
 
+
+// private void clearChunkFiles(String chunkFileFolderPath,int chunkTotal){
+//
+//  try {
+//   List<DeleteObject> deleteObjects = Stream.iterate(0, i -> ++i)
+//           .limit(chunkTotal)
+//           .map(i -> new DeleteObject(chunkFileFolderPath.concat(Integer.toString(i))))
+//           .collect(Collectors.toList());
+//
+//   RemoveObjectsArgs removeObjectsArgs = RemoveObjectsArgs.builder().bucket("video").objects(deleteObjects).build();
+//   Iterable<Result<DeleteError>> results = minioClient.removeObjects(removeObjectsArgs);
+//   results.forEach(r->{
+//    DeleteError deleteError = null;
+//    try {
+//     deleteError = r.get();
+//    } catch (Exception e) {
+//     e.printStackTrace();
+//     log.error("清楚分块文件失败,objectname:{}",deleteError.objectName(),e);
+//    }
+//   });
+//  } catch (Exception e) {
+//   e.printStackTrace();
+//   log.error("清楚分块文件失败,chunkFileFolderPath:{}",chunkFileFolderPath,e);
+//  }
+//
+//
+// }
+//
+
+
+
+
+ //得到分块文件的目录
+
  /**
   * 清除分块文件
   * @param chunkFileFolderPath 分块文件路径
   * @param chunkTotal 分块文件总数
   */
  private void clearChunkFiles(String chunkFileFolderPath,int chunkTotal){
-
   try {
+   log.debug("开始清除分块文件，路径:{}，总数:{}", chunkFileFolderPath, chunkTotal);
+
    List<DeleteObject> deleteObjects = Stream.iterate(0, i -> ++i)
            .limit(chunkTotal)
            .map(i -> new DeleteObject(chunkFileFolderPath.concat(Integer.toString(i))))
            .collect(Collectors.toList());
 
-   RemoveObjectsArgs removeObjectsArgs = RemoveObjectsArgs.builder().bucket("video").objects(deleteObjects).build();
+   // 修复1: 使用配置的桶名而不是硬编码的"video"
+   RemoveObjectsArgs removeObjectsArgs = RemoveObjectsArgs.builder()
+           .bucket(bucket_Video)
+           .objects(deleteObjects)
+           .build();
+
    Iterable<Result<DeleteError>> results = minioClient.removeObjects(removeObjectsArgs);
+
+   // 修复2: 改进异常处理逻辑
    results.forEach(r->{
-    DeleteError deleteError = null;
     try {
-     deleteError = r.get();
+     DeleteError deleteError = r.get();
+     // 修复3: 添加null检查
+     if (deleteError != null) {
+      log.warn("删除分块文件失败，对象名:{}，错误码:{}，错误信息:{}",
+              deleteError.objectName(), deleteError.code(), deleteError.message());
+     }
     } catch (Exception e) {
-     e.printStackTrace();
-     log.error("清楚分块文件失败,objectname:{}",deleteError.objectName(),e);
+     // 修复4: 当get()方法抛出异常时，提供更好的错误信息
+     log.error("处理删除结果时发生异常，分块路径:{}，异常信息:{}", chunkFileFolderPath, e.getMessage(), e);
     }
    });
+
+   log.debug("分块文件清除完成，路径:{}", chunkFileFolderPath);
+
   } catch (Exception e) {
-   e.printStackTrace();
-   log.error("清楚分块文件失败,chunkFileFolderPath:{}",chunkFileFolderPath,e);
+   // 修复5: 记录原始异常但不中断主流程
+   log.error("清除分块文件过程中发生异常，路径:{}，异常信息:{}", chunkFileFolderPath, e.getMessage(), e);
   }
  }
 
+ // 添加这个辅助方法到类中
+ private String getDeleteErrorInfo(DeleteError deleteError) {
+  if (deleteError == null) {
+   return "未知错误";
+  }
+
+  StringBuilder errorInfo = new StringBuilder();
+  if (deleteError.objectName() != null) {
+   errorInfo.append("对象名: ").append(deleteError.objectName());
+  }
+  if (deleteError.code() != null) {
+   if (errorInfo.length() > 0) errorInfo.append(", ");
+   errorInfo.append("错误码: ").append(deleteError.code());
+  }
+  if (deleteError.message() != null) {
+   if (errorInfo.length() > 0) errorInfo.append(", ");
+   errorInfo.append("错误信息: ").append(deleteError.message());
+  }
+
+  return errorInfo.length() > 0 ? errorInfo.toString() : "无错误详情";
+ }
 
 
-
-
- //得到分块文件的目录
  private String getChunkFileFolderPath(String fileMd5) {
   return fileMd5.substring(0, 1) + "/" + fileMd5.substring(1, 2) + "/" + fileMd5 + "/" + "chunk" + "/";
  }

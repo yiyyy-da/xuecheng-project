@@ -7,12 +7,12 @@ import java.util.List;
 
 public class Mp4VideoUtil extends VideoUtil {
 
-    String ffmpeg_path = "D:\\Program Files\\ffmpeg-20180227-fa0c9d6-win64-static\\bin\\ffmpeg.exe";//ffmpeg的安装位置
-    String video_path = "D:\\BaiduNetdiskDownload\\test1.avi";
-    String mp4_name = "test1.mp4";
-    String mp4folder_path = "D:/BaiduNetdiskDownload/Movies/test1/";
+    String ffmpeg_path ;//ffmpeg的安装位置
+    String video_path ;//D:\\BaiduNetdiskDownload\\test1.avi
+    String mp4_name ;
+    String mp4folder_path ;//D:/BaiduNetdiskDownload/Movies/test1/
     public Mp4VideoUtil(String ffmpeg_path, String video_path, String mp4_name, String mp4folder_path){
-        super(ffmpeg_path);
+        super(VideoUtil.cleanPath(ffmpeg_path));
         this.ffmpeg_path = ffmpeg_path;
         this.video_path = video_path;
         this.mp4_name = mp4_name;
@@ -31,6 +31,16 @@ public class Mp4VideoUtil extends VideoUtil {
      * @return 成功返回success，失败返回控制台日志
      */
     public String generateMp4(){
+
+        File ffmpegFile = new File(ffmpeg_path);
+        if (!ffmpegFile.exists()) {
+            return "FFmpeg路径不存在: " + ffmpeg_path;
+        }
+
+        File videoFile = new File(video_path);
+        if (!videoFile.exists()) {
+            return "源视频文件不存在: " + video_path;
+        }
         //清除已生成的mp4
 //        clear_mp4(mp4folder_path+mp4_name);
         clear_mp4(mp4folder_path);

@@ -9,6 +9,7 @@ import com.xuecheng.media.model.dto.UploadFileResultDto;
 import com.xuecheng.media.model.po.MediaFiles;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -38,6 +39,7 @@ public interface MediaFileService {
   */
  public UploadFileResultDto uploadFile(Long companyId, UploadFileParamsDto uploadFileParamsDto, String localFilePath);
 
+ public boolean addMediaFilesToMinIO(String localFilePath,String mimeType,String bucket, String objectName);
 
  MediaFiles addMediaFilesToDb(Long companyId, String fileMd5, UploadFileParamsDto uploadFileParamsDto, String bucketFiles, String objectName);
 
@@ -78,4 +80,15 @@ public interface MediaFileService {
   * @date 2022/9/13 15:56
   */
  public RestResponse mergechunks(Long companyId,String fileMd5,int chunkTotal,UploadFileParamsDto uploadFileParamsDto);
+
+/**
+  * @description 从minio下载文件
+  * @param bucket 桶
+  * @param objectName 文件名称
+  * @return java.io.File
+  * @author Mr.M
+  * @date 2022/9/14 9:09
+  */
+ public File downloadFileFromMinIO(String bucket, String objectName);
+
 }
