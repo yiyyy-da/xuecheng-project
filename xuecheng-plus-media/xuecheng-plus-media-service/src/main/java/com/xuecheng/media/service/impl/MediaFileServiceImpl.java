@@ -453,6 +453,13 @@ private String getMimeType(String extension){
   }
   return null;
  }
+
+ @Override
+ public MediaFiles getFileById(String mediaId) {
+  MediaFiles mediaFiles = mediaFilesMapper.selectById(mediaId);
+  return mediaFiles;
+ }
+
  /**
   * 得到合并后的文件的地址
   * @param fileMd5 文件id即md5值
@@ -580,7 +587,7 @@ private String getMimeType(String extension){
  * @date 2022/9/10 9:05
  */
  @Override
- public UploadFileResultDto uploadFile(Long companyId, UploadFileParamsDto uploadFileParamsDto, String localFilePath) {
+ public UploadFileResultDto uploadFile(Long companyId, UploadFileParamsDto uploadFileParamsDto, String localFilePath,String objectName) {
 
   File file = new File(localFilePath);
   if (!file.exists()) {
@@ -596,8 +603,10 @@ private String getMimeType(String extension){
   String fileMd5 = getFileMd5(file);
   //文件的默认目录
   String defaultFolderPath = getDefaultFolderPath();
-  //存储到minio中的对象名(带目录)
-  String  objectName = defaultFolderPath + fileMd5 + extension;
+  if(StringUtils.isEmpty(objectName)){
+   //存储到minio中的对象名(带目录)
+   objectName = defaultFolderPath + fileMd5 + extension;
+  }
   //将文件上传到minio
   boolean b = addMediaFilesToMinIO(localFilePath, mimeType, bucket_Files, objectName);
   //文件大小

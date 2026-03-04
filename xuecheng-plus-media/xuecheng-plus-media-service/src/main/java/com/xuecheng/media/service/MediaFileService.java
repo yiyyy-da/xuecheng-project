@@ -37,7 +37,7 @@ public interface MediaFileService {
   * @param localFilePath 文件磁盘路径
   * @return
   */
- public UploadFileResultDto uploadFile(Long companyId, UploadFileParamsDto uploadFileParamsDto, String localFilePath);
+ public UploadFileResultDto uploadFile(Long companyId, UploadFileParamsDto uploadFileParamsDto, String localFilePath,String objectName);
 
  public boolean addMediaFilesToMinIO(String localFilePath,String mimeType,String bucket, String objectName);
 
@@ -91,4 +91,5 @@ public interface MediaFileService {
   */
  public File downloadFileFromMinIO(String bucket, String objectName);
 
+    MediaFiles getFileById(String mediaId);
 }
