@@ -20,7 +20,10 @@ public class FeignUploadTest {
     public void test() {
 
         MultipartFile multipartFile = MultipartSupportConfig.getMultipartFile(new File("F:\\upload\\120.html"));
-        mediaServiceClient.uploadFile(multipartFile,"course/120.html");
+        String upload = mediaServiceClient.uploadFile(multipartFile, "course/120.html");
+        if(upload ==null){
+            System.out.println("走了降级逻辑");
+        }
     }
 
 }
