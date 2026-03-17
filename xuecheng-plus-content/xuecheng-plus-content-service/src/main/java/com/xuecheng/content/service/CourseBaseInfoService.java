@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 public interface CourseBaseInfoService {
 
-    PageResult<CourseBase> queryCourseBaseList(PageParams pageParams,  QueryCourseParamsDto queryCourseParamsDto);
+    PageResult<CourseBase> queryCourseBaseList(Long companyId, PageParams pageParams,  QueryCourseParamsDto queryCourseParamsDto);
 
     CourseBaseInfoDto addCourseBase(Long companyId, AddCourseDto addCourseDto);
 

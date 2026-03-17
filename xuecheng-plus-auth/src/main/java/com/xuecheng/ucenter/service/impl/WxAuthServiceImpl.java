@@ -6,7 +6,7 @@ import com.xuecheng.ucenter.service.AuthService;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
-//@Service("wx_authservice")
+@Service("wx_authservice")
 public class WxAuthServiceImpl implements AuthService {
     @Override
     public XcUserExt execute(AuthParamsDto authParamsDto) {

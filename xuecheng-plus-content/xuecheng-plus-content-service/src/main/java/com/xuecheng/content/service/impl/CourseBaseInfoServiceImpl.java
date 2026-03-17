@@ -47,9 +47,11 @@ public class CourseBaseInfoServiceImpl implements CourseBaseInfoService {
 
 
     @Override
-    public PageResult<CourseBase> queryCourseBaseList(PageParams pageParams, QueryCourseParamsDto queryCourseParamsDto) {
+    public PageResult<CourseBase> queryCourseBaseList(Long companyId,PageParams pageParams, QueryCourseParamsDto queryCourseParamsDto) {
+
 
         LambdaQueryWrapper<CourseBase> queryWrapper = new LambdaQueryWrapper<>();
+
 
 
         //构建查询条件，根据课程名称查询
@@ -61,6 +63,7 @@ public class CourseBaseInfoServiceImpl implements CourseBaseInfoService {
         //构建查询条件，根据审核状态查询
         queryWrapper.eq(StringUtils.isNotEmpty(queryCourseParamsDto.getAuditStatus()),
                 CourseBase::getAuditStatus, queryCourseParamsDto.getAuditStatus());
+        queryWrapper.eq(CourseBase::getCompanyId,companyId);
 
         //分页参数
         Page<CourseBase> page = new Page<>(pageParams.getPageNo(), pageParams.getPageSize());
