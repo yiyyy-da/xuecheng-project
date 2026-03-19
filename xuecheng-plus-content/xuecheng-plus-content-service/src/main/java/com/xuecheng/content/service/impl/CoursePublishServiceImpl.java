@@ -63,6 +63,10 @@ public class CoursePublishServiceImpl implements CoursePublishService {
     @Autowired
     private MediaServiceClient mediaServiceClient;
 
+
+
+
+
     @Override
     public CoursePreviewDto getCoursePreviewInfo(Long courseId) {
 
@@ -279,6 +283,12 @@ public class CoursePublishServiceImpl implements CoursePublishService {
         }
 
 
+    }
+
+    @Override
+    public CoursePublish getCoursePublish(Long courseId) {
+        CoursePublish coursePublish = coursePublishMapper.selectById(courseId);
+        return coursePublish ;
     }
 
 }

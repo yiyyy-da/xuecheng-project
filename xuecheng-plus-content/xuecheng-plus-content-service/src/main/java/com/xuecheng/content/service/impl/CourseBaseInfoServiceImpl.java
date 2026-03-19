@@ -63,7 +63,8 @@ public class CourseBaseInfoServiceImpl implements CourseBaseInfoService {
         //构建查询条件，根据审核状态查询
         queryWrapper.eq(StringUtils.isNotEmpty(queryCourseParamsDto.getAuditStatus()),
                 CourseBase::getAuditStatus, queryCourseParamsDto.getAuditStatus());
-        queryWrapper.eq(CourseBase::getCompanyId,companyId);
+        //根据机构id，实现细粒度权限
+//        queryWrapper.eq(CourseBase::getCompanyId,companyId);
 
         //分页参数
         Page<CourseBase> page = new Page<>(pageParams.getPageNo(), pageParams.getPageSize());
