@@ -27,20 +27,20 @@ public class PasswordAuthServiceImpl implements AuthService {
 
     @Override
     public XcUserExt execute(AuthParamsDto authParamsDto) {
-        //验证码
-        //获取输入的验证码
-        String checkcode = authParamsDto.getCheckcode();
-        //key
-        String checkcodekey = authParamsDto.getCheckcodekey();
-
-        if(StringUtils.isBlank(checkcodekey) || StringUtils.isBlank(checkcode)){
-            throw new RuntimeException("验证码为空");
-
-        }
-        Boolean verify = checkCodeClient.verify(checkcodekey, checkcode);
-        if(!verify){
-            throw new RuntimeException("验证码输入错误");
-        }
+        //TODO 验证码
+      //  获取输入的验证码
+//        String checkcode = authParamsDto.getCheckcode();
+//        //key
+//        String checkcodekey = authParamsDto.getCheckcodekey();
+//
+//        if(StringUtils.isBlank(checkcodekey) || StringUtils.isBlank(checkcode)){
+//            throw new RuntimeException("验证码为空");
+//
+//        }
+//        Boolean verify = checkCodeClient.verify(checkcodekey, checkcode);
+//        if(!verify){
+//            throw new RuntimeException("验证码输入错误");
+//        }
 
         //账号
         String username = authParamsDto.getUsername();

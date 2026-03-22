@@ -162,7 +162,7 @@ public class MyCourseTablesServiceImpl implements MyCourseTablesService {
         xcChooseCourse.setCompanyId(coursepublish.getCompanyId());
         xcChooseCourse.setCreateDate(LocalDateTime.now());
         xcChooseCourse.setStatus("701002");//待支付
-
+        xcChooseCourse.setOrderType("700002");
         xcChooseCourse.setValidDays(coursepublish.getValidDays());
         xcChooseCourse.setValidtimeStart(LocalDateTime.now());
         xcChooseCourse.setValidtimeEnd(LocalDateTime.now().plusDays(coursepublish.getValidDays()));
@@ -195,6 +195,7 @@ public class MyCourseTablesServiceImpl implements MyCourseTablesService {
         xcCourseTablesNew.setCompanyId(xcChooseCourse.getCompanyId());
         xcCourseTablesNew.setCourseName(xcChooseCourse.getCourseName());
         xcCourseTablesNew.setCreateDate(LocalDateTime.now());
+        xcCourseTablesNew.setCourseType(xcChooseCourse.getOrderType());
         xcCourseTablesNew.setValidtimeStart(xcChooseCourse.getValidtimeStart());
         xcCourseTablesNew.setValidtimeEnd(xcChooseCourse.getValidtimeEnd());
         xcCourseTablesMapper.insert(xcCourseTablesNew);
