@@ -1,10 +1,14 @@
 package com.xuecheng.learning.feignclient;
 
+import com.xuecheng.content.model.dto.TeachplanDto;
 import com.xuecheng.content.model.po.CoursePublish;
+import io.swagger.annotations.ApiImplicitParam;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.List;
 
 /**
  * @author Mr.M
@@ -18,5 +22,8 @@ public interface ContentServiceClient {
     @ResponseBody
     @GetMapping("/content/r/coursepublish/{courseId}")
     public CoursePublish getCoursepublish(@PathVariable("courseId") Long courseId);
+
+
+
 
 }
