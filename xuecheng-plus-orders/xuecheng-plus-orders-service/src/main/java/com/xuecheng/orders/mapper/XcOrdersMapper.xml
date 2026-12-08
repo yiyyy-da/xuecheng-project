@@ -21,4 +21,43 @@
         id, total_price, create_date, status, user_id, company_id, order_type, order_descrip, order_detail, out_order_id
     </sql>
 
+    <!-- 机构订单明细分页查询：xc_orders 无机构列，经 goods 关联课程发布表取机构归属 -->
+    <select id="selectOrgOrders" resultType="com.xuecheng.orders.model.dto.OrderDetailDto">
+        select
+        o.id orderNo,
+        o.create_date createDate,
+        o.user_id userId,
+        g.goods_name coursePubName,
+        o.total_price price,
+        o.status status,
+        p.id coursePubId,
+        p.company_id companyId,
+        p.company_name companyName
+        from xc_orders o
+        join xc_orders_goods g on g.order_id = o.id
+        join xcplus_content.course_publish p on p.id = g.goods_id
+        <where>
+            p.company_id = #{companyId}
+            <if test="query.orderStart != null and query.orderStart != ''">
+                and o.create_date &gt;= #{query.orderStart}
+            </if>
+            <if test="query.orderEnd != null and query.orderEnd != ''">
+                and o.create_date &lt;= #{query.orderEnd}
+            </if>
+            <if test="query.courseName != null and query.courseName != ''">
+                and g.goods_name like concat('%', #{query.courseName}, '%')
+            </if>
+            <if test="query.status != null and query.status != ''">
+                and o.status = #{query.status}
+            </if>
+            <if test="query.orderNo != null and query.orderNo != ''">
+                and o.id = #{query.orderNo}
+            </if>
+            <if test="query.userId != null and query.userId != ''">
+                and o.user_id = #{query.userId}
+            </if>
+        </where>
+        order by o.create_date desc
+    </select>
+
 </mapper>

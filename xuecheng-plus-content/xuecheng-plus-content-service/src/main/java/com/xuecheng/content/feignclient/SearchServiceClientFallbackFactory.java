@@ -20,6 +20,13 @@ public class SearchServiceClientFallbackFactory implements FallbackFactory<Searc
                 log.debug("调用搜索发生熔断走降级方法,熔断异常:", throwable.getMessage());
                 return false;
             }
+
+            @Override
+            public Boolean del(Long courseId) {
+                throwable.printStackTrace();
+                log.debug("调用搜索删除索引发生熔断走降级方法,熔断异常:", throwable.getMessage());
+                return false;
+            }
         };
     }
 }

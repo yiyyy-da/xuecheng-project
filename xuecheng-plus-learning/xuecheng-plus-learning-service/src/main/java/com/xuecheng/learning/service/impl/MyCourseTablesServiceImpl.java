@@ -46,6 +46,9 @@ public class MyCourseTablesServiceImpl implements MyCourseTablesService {
 
         //查询课程
         CoursePublish coursepublish = contentServiceClient.getCoursepublish(courseId);
+        if(coursepublish == null){
+            XueChengPlusException.cast("课程不存在或尚未发布，无法选课");
+        }
         //课程收费标准
         String charge = coursepublish.getCharge();
         //选课记录

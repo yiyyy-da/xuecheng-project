@@ -6,10 +6,14 @@ import com.alipay.api.DefaultAlipayClient;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.request.AlipayTradeWapPayRequest;
 import com.xuecheng.base.exception.XueChengPlusException;
+import com.xuecheng.base.model.PageParams;
+import com.xuecheng.base.model.PageResult;
 import com.xuecheng.orders.config.AlipayConfig;
 import com.xuecheng.orders.model.dto.AddOrderDto;
+import com.xuecheng.orders.model.dto.OrderDetailDto;
 import com.xuecheng.orders.model.dto.PayRecordDto;
 import com.xuecheng.orders.model.dto.PayStatusDto;
+import com.xuecheng.orders.model.dto.QueryOrderParamsDto;
 import com.xuecheng.orders.model.po.XcPayRecord;
 import com.xuecheng.orders.service.OrderService;
 import com.xuecheng.orders.util.SecurityUtil;
@@ -60,6 +64,22 @@ public class OrderController {
             XueChengPlusException.cast("请登录后继续选课");
         }
         return orderService.createOrder(user.getId(), addOrderDto);
+    }
+
+    @ApiOperation("机构订单明细查询")
+    @PostMapping("/org-list")
+    @ResponseBody
+    public PageResult<OrderDetailDto> orgList(PageParams pageParams, @RequestBody(required = false) QueryOrderParamsDto queryOrderParamsDto) {
+        SecurityUtil.XcUser user = SecurityUtil.getUser();
+        if (user == null) {
+            XueChengPlusException.cast("请登录后继续操作");
+        }
+        //机构id只从JWT中取，防止越权查看其他机构订单
+        String companyId = user.getCompanyId();
+        if (companyId == null || companyId.isEmpty()) {
+            XueChengPlusException.cast("当前账号未绑定机构");
+        }
+        return orderService.orgOrderList(Long.valueOf(companyId), pageParams, queryOrderParamsDto);
     }
 
     @ApiOperation("扫码下单接口")

@@ -1,0 +1,69 @@
+### 平台账号管理接口（仅超级管理员 xc_superadmin）
+### 学习中心服务 learning，经网关前缀 /learning
+
+### 1.密码模式登录获取超管 token（t1 持有 teachmanager + super 角色）
+### 响应里的 access_token 填到下方 {{access_token}}
+POST {{auth_host}}/auth/oauth/token?client_id=XcWebApp&client_secret=XcWebApp&grant_type=password&username={"username":"t1","authType":"password","password":"111111"}
+
+### 2.密码模式登录获取普通学员 token（反向验证 403）
+POST {{auth_host}}/auth/oauth/token?client_id=XcWebApp&client_secret=XcWebApp&grant_type=password&username={"username":"zhangsan","authType":"password","password":"123"}
+
+### 3.账号分页查询（超管 token）
+POST {{gateway_host}}/learning/xc-account/list?pageNo=1&pageSize=10
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "username": "",
+  "name": ""
+}
+
+### 3.1 按用户名搜索
+POST {{gateway_host}}/learning/xc-account/list?pageNo=1&pageSize=10
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "username": "t1"
+}
+
+### 4.角色列表
+GET {{gateway_host}}/learning/xc-account/roles
+Authorization: Bearer {{access_token}}
+
+### 5.按 id 查询账号（52 = t1）
+GET {{gateway_host}}/learning/xc-account/52
+Authorization: Bearer {{access_token}}
+
+### 6.修改账号身份（把 testuser01 的 utype 改为机构端并赋予 teachmanager 角色）
+### 注意：不能修改当前登录账号（超管自己）；旧 token 需重新登录才生效
+POST {{gateway_host}}/learning/xc-account/update
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "userId": "2127325562468929538",
+  "utype": "101002",
+  "roleIds": ["20"]
+}
+
+### 7.反向验证：修改当前登录账号应报"不能修改当前登录账号"（52 = t1 自己）
+POST {{gateway_host}}/learning/xc-account/update
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "userId": "52",
+  "utype": "101001",
+  "roleIds": ["20"]
+}
+
+### 8.反向验证：普通学员 token 调用应 403
+POST {{gateway_host}}/learning/xc-account/list?pageNo=1&pageSize=10
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "username": "",
+  "name": ""
+}

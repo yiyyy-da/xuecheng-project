@@ -513,80 +513,8 @@
                                 </div>
                             </div>
                             <div class="comment-item-box">
-                                <div class="title">评论 <span>12453条评论</span></div>
-                                <div class="item">
-                                    <div class="item-left">
-                                        <p><img src="/static/img/widget-pic.png" width="60px" alt=""></p>
-                                        <p>毛老师</p>
-                                    </div>
-                                    <div class="item-cent">
-                                        <p>很受用，如果再深入下就更好了。虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！</p>
-                                        <p class="time">2017-2-43</p>
-                                    </div>
-                                    <div class="item-rit">
-                                        <p>
-                                        <div class="star-show">
-                                            <div class="score"><i>4</i></div>
-                                        </div>
-                                        </p>
-                                        <p>评分 <span>5星</span></p>
-                                    </div>
-                                </div>
-                                <div class="item">
-                                    <div class="item-left">
-                                        <p><img src="/static/img/widget-pic.png" width="60px" alt=""></p>
-                                        <p>毛老师</p>
-                                    </div>
-                                    <div class="item-cent">
-                                        <p>很受用，如果再深入下就更好了。虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！</p>
-                                        <p class="time">2017-2-43</p>
-                                    </div>
-                                    <div class="item-rit">
-                                        <p>
-                                        <div class="star-show">
-                                            <div class="score"><i>5</i></div>
-                                        </div>
-                                        </p>
-                                        <p>评分 <span>5星</span></p>
-                                    </div>
-                                </div>
-                                <div class="item">
-                                    <div class="item-left">
-                                        <p><img src="/static/img/widget-pic.png" width="60px" alt=""></p>
-                                        <p>毛老师</p>
-                                    </div>
-                                    <div class="item-cent">
-                                        <p>很受用，如果再深入下就更好了。虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！</p>
-                                        <p class="time">2017-2-43</p>
-                                    </div>
-                                    <div class="item-rit">
-                                        <p>
-                                        <div class="star-show">
-                                            <div class="score"><i>5</i></div>
-                                        </div>
-                                        </p>
-                                        <p>评分 <span>5星</span></p>
-                                    </div>
-                                </div>
-                                <div class="item">
-                                    <div class="item-left">
-                                        <p><img src="/static/img/widget-pic.png" width="60px" alt=""></p>
-                                        <p>毛老师</p>
-                                    </div>
-                                    <div class="item-cent">
-                                        <p>很受用，如果再深入下就更好了。虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！虽然都是入门级别的，但是也很使用，后续就需要自己发挥了！</p>
-                                        <p class="time">2017-2-43</p>
-                                    </div>
-                                    <div class="item-rit">
-                                        <p>
-                                        <div class="star-show">
-                                            <div class="score"><i>5</i></div>
-                                        </div>
-                                        </p>
-                                        <p>评分 <span>5星</span></p>
-                                    </div>
-                                </div>
-                                <div class="get-more">页面加载中...</div>
+                                <div class="title">评论 <span>0条评论</span></div>
+                                <!--评价列表由 /include/course_detail_dynamic.html 的 JS 调用评价接口动态渲染-->
                             </div>
                         </div>
                     </div>

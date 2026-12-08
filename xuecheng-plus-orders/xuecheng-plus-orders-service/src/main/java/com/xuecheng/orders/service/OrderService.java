@@ -1,9 +1,13 @@
 package com.xuecheng.orders.service;
 
+import com.xuecheng.base.model.PageParams;
+import com.xuecheng.base.model.PageResult;
 import com.xuecheng.messagesdk.model.po.MqMessage;
 import com.xuecheng.orders.model.dto.AddOrderDto;
+import com.xuecheng.orders.model.dto.OrderDetailDto;
 import com.xuecheng.orders.model.dto.PayRecordDto;
 import com.xuecheng.orders.model.dto.PayStatusDto;
+import com.xuecheng.orders.model.dto.QueryOrderParamsDto;
 import com.xuecheng.orders.model.po.XcPayRecord;
 
 public interface OrderService {
@@ -49,5 +53,14 @@ public interface OrderService {
     * @param message
     */
    public void notifyPayResult(MqMessage message);
+
+   /**
+    * 分页查询本机构订单明细
+    * @param companyId 机构id
+    * @param pageParams 分页参数
+    * @param queryOrderParamsDto 查询条件
+    * @return 订单明细分页数据
+    */
+   public PageResult<OrderDetailDto> orgOrderList(Long companyId, PageParams pageParams, QueryOrderParamsDto queryOrderParamsDto);
 
 }

@@ -48,7 +48,8 @@ public class CourseBaseInfoController {
     @PostMapping("/course")
     public CourseBaseInfoDto createCourseBase(@RequestBody @Validated(ValidationGroups.Insert.class ) AddCourseDto addCourseDto){
 
-       Long companyId = 1L;
+       SecurityUtil.XcUser user = SecurityUtil.getUser();
+       Long companyId = Long.valueOf(user.getCompanyId());
 
         CourseBaseInfoDto courseBaseInfoDto = courseBaseInfoService.addCourseBase(companyId, addCourseDto);
 
@@ -71,8 +72,8 @@ public class CourseBaseInfoController {
     @PutMapping("/course")
     public CourseBaseInfoDto modifyCourseBase(@RequestBody @Validated EditCourseDto editCourseDto){
 
-        //机构id，由于认证系统没有上线暂时硬编码
-        Long companyId = 1232141425L;
+        SecurityUtil.XcUser user = SecurityUtil.getUser();
+        Long companyId = Long.valueOf(user.getCompanyId());
         return courseBaseInfoService.updateCourseBase(companyId,editCourseDto);
 
     }
@@ -81,7 +82,8 @@ public class CourseBaseInfoController {
     @DeleteMapping("/course/{courseId}")
     public void deleteCourseBase(@PathVariable Long courseId){
 
-       Long companyId = 1232141425L;
+       SecurityUtil.XcUser user = SecurityUtil.getUser();
+       Long companyId = Long.valueOf(user.getCompanyId());
         courseBaseInfoService.deleteCourseBase(companyId,courseId);
     }
 

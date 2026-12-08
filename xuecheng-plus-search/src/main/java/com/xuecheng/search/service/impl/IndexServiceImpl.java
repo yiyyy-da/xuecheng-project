@@ -90,8 +90,8 @@ public class IndexServiceImpl implements IndexService {
    e.printStackTrace();
    XueChengPlusException.cast("删除索引出错");
   }
-  //获取响应结果
+  //获取响应结果,文档不存在(not_found)也视为删除成功,保证幂等
   DocWriteResponse.Result result = deleteResponse.getResult();
-  return result.name().equalsIgnoreCase("deleted");
+  return result.name().equalsIgnoreCase("deleted") || result.name().equalsIgnoreCase("not_found");
  }
 }

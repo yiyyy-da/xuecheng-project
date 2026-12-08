@@ -5,6 +5,7 @@ import com.xuecheng.base.exception.CommonError;
 import com.xuecheng.base.exception.XueChengPlusException;
 import com.xuecheng.content.config.MultipartSupportConfig;
 import com.xuecheng.content.feignclient.MediaServiceClient;
+import com.xuecheng.content.feignclient.SearchServiceClient;
 import com.xuecheng.content.mapper.CourseBaseMapper;
 import com.xuecheng.content.mapper.CourseMarketMapper;
 import com.xuecheng.content.mapper.CoursePublishMapper;
@@ -62,6 +63,8 @@ public class CoursePublishServiceImpl implements CoursePublishService {
     private MqMessageService mqMessageService;
     @Autowired
     private MediaServiceClient mediaServiceClient;
+    @Autowired
+    private SearchServiceClient searchServiceClient;
 
 
 
@@ -179,6 +182,54 @@ public class CoursePublishServiceImpl implements CoursePublishService {
 
 
 
+
+    }
+
+
+    /**
+     * @description 课程下架: 先删除搜索索引(失败则不动数据库), 再更新发布状态为下线
+     * @param companyId 机构id
+     * @param courseId 课程id
+     * @return void
+     */
+    @Transactional
+    @Override
+    public void offline(Long companyId, Long courseId) {
+
+        //课程是否存在
+        CourseBase courseBase = courseBaseMapper.selectById(courseId);
+        if(courseBase==null){
+            XueChengPlusException.cast("课程不存在");
+        }
+        //本机构只允许操作本机构的课程
+        if(!courseBase.getCompanyId().equals(companyId)){
+            XueChengPlusException.cast("不允许操作其它机构的课程。");
+        }
+        //课程发布状态
+        String status = courseBase.getStatus();
+        if("203003".equals(status)){
+            XueChengPlusException.cast("课程已下架，请勿重复操作。");
+        }
+        if(!"203002".equals(status)){
+            XueChengPlusException.cast("操作失败，课程已发布方可下架。");
+        }
+        //课程发布记录必须存在,先校验再删索引,避免索引被误删
+        CoursePublish coursePublish = coursePublishMapper.selectById(courseId);
+        if(coursePublish==null){
+            XueChengPlusException.cast("课程尚未发布，无需下架。");
+        }
+        //先删除搜索索引,失败则终止下架,数据库状态不变
+        Boolean delResult = searchServiceClient.del(courseId);
+        if(delResult==null || !delResult){
+            XueChengPlusException.cast("下架失败，搜索服务暂不可用，请稍后重试。");
+        }
+        //更新课程发布表的状态和下架时间
+        coursePublish.setStatus("203003");
+        coursePublish.setOfflineDate(LocalDateTime.now());
+        coursePublishMapper.updateById(coursePublish);
+        //更新课程基本表的发布状态
+        courseBase.setStatus("203003");
+        courseBaseMapper.updateById(courseBase);
 
     }
 

@@ -7,6 +7,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,6 +42,18 @@ public class CourseIndexController {
         Boolean result = indexService.addCourseIndex(courseIndexStore, String.valueOf(id), courseIndex);
         if(!result){
             XueChengPlusException.cast("添加课程索引失败");
+        }
+        return result;
+
+    }
+
+    @ApiOperation("删除课程索引")
+    @DeleteMapping("course/{courseId}")
+    public Boolean delete(@PathVariable("courseId") Long courseId) {
+
+        Boolean result = indexService.deleteCourseIndex(courseIndexStore, String.valueOf(courseId));
+        if(!result){
+            XueChengPlusException.cast("删除课程索引失败");
         }
         return result;
 

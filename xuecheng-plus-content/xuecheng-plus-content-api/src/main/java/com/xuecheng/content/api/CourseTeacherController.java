@@ -3,6 +3,7 @@ package com.xuecheng.content.api;
 import com.xuecheng.content.model.dto.CourseTeacherDto;
 import com.xuecheng.content.model.po.CourseTeacher;
 import com.xuecheng.content.service.CourseTeacherService;
+import com.xuecheng.content.util.SecurityUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,14 +27,16 @@ public class CourseTeacherController {
     @ApiOperation("添加/修改师资")
     @PostMapping("/courseTeacher")
     public CourseTeacher addorupdate(@RequestBody CourseTeacherDto courseTeacherDto){
-        Long companyId = 1232141425L;
+        SecurityUtil.XcUser user = SecurityUtil.getUser();
+        Long companyId = Long.valueOf(user.getCompanyId());
         return courseTeacherService.addCourseTeacher(courseTeacherDto,companyId);
     }
 
     @ApiOperation("删除师资")
     @DeleteMapping("/courseTeacher/course/{courseId}/{teacherId}")
     public void delete(@PathVariable("courseId") Long couseId,@PathVariable("teacherId") Long teacherId){
-        Long companyId = 1232141425L;
+        SecurityUtil.XcUser user = SecurityUtil.getUser();
+        Long companyId = Long.valueOf(user.getCompanyId());
         courseTeacherService.deleteCourseTeacher(couseId,teacherId,companyId);
     }
 

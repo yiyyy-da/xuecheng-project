@@ -27,11 +27,20 @@ public class CheckCodeController {
     @Resource(name = "PicCheckCodeService")
     private CheckCodeService picCheckCodeService;
 
+    @Resource(name = "EmailCheckCodeService")
+    private CheckCodeService emailCheckCodeService;
+
 
     @ApiOperation(value="生成验证信息", notes="生成验证信息")
     @PostMapping(value = "/pic")
     public CheckCodeResultDto generatePicCheckCode(CheckCodeParamsDto checkCodeParamsDto){
         return picCheckCodeService.generate(checkCodeParamsDto);
+    }
+
+    @ApiOperation(value="生成邮件验证码", notes="生成邮件验证码（本地模拟，验证码打印到checkcode服务控制台日志）")
+    @PostMapping(value = "/email")
+    public CheckCodeResultDto generateEmailCheckCode(CheckCodeParamsDto checkCodeParamsDto){
+        return emailCheckCodeService.generate(checkCodeParamsDto);
     }
 
     @ApiOperation(value="校验", notes="校验")

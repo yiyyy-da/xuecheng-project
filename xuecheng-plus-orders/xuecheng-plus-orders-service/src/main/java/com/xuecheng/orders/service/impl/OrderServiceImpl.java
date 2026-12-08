@@ -8,7 +8,11 @@ import com.alipay.api.DefaultAlipayClient;
 import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xuecheng.base.exception.XueChengPlusException;
+import com.xuecheng.base.model.PageParams;
+import com.xuecheng.base.model.PageResult;
 import com.xuecheng.base.utils.IdWorkerUtils;
 import com.xuecheng.base.utils.QRCodeUtil;
 import com.xuecheng.messagesdk.model.po.MqMessage;
@@ -19,8 +23,10 @@ import com.xuecheng.orders.mapper.XcOrdersGoodsMapper;
 import com.xuecheng.orders.mapper.XcOrdersMapper;
 import com.xuecheng.orders.mapper.XcPayRecordMapper;
 import com.xuecheng.orders.model.dto.AddOrderDto;
+import com.xuecheng.orders.model.dto.OrderDetailDto;
 import com.xuecheng.orders.model.dto.PayRecordDto;
 import com.xuecheng.orders.model.dto.PayStatusDto;
+import com.xuecheng.orders.model.dto.QueryOrderParamsDto;
 import com.xuecheng.orders.model.po.XcOrders;
 import com.xuecheng.orders.model.po.XcOrdersGoods;
 import com.xuecheng.orders.model.po.XcPayRecord;
@@ -359,6 +365,13 @@ public class OrderServiceImpl implements OrderService {
     public XcOrders getOrderByBusinessId(String businessId) {
         XcOrders orders = ordersMapper.selectOne(new LambdaQueryWrapper<XcOrders>().eq(XcOrders::getOutBusinessId, businessId));
         return orders;
+    }
+
+    @Override
+    public PageResult<OrderDetailDto> orgOrderList(Long companyId, PageParams pageParams, QueryOrderParamsDto queryOrderParamsDto) {
+        Page<OrderDetailDto> page = new Page<>(pageParams.getPageNo(), pageParams.getPageSize());
+        IPage<OrderDetailDto> result = ordersMapper.selectOrgOrders(page, companyId, queryOrderParamsDto);
+        return new PageResult<>(result.getRecords(), result.getTotal(), pageParams.getPageNo(), pageParams.getPageSize());
     }
 
 }

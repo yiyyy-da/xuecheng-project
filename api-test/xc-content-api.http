@@ -129,3 +129,6 @@ Content-Type: application/octet-stream
 
 ### 课程发布
 POST {{content_host}}/content/coursepublish/1
+
+### 课程下架
+POST {{content_host}}/content/courseoffline/2

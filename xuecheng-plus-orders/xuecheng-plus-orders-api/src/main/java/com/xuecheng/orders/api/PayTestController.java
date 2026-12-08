@@ -5,11 +5,19 @@ import com.alipay.api.AlipayClient;
 import com.alipay.api.DefaultAlipayClient;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.request.AlipayTradeWapPayRequest;
+import com.xuecheng.base.exception.XueChengPlusException;
 import com.xuecheng.orders.config.AlipayConfig;
+import com.xuecheng.orders.model.dto.PayStatusDto;
+import com.xuecheng.orders.model.po.XcPayRecord;
+import com.xuecheng.orders.service.OrderService;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -32,6 +40,34 @@ public class PayTestController {
 
     @Value("${pay.alipay.ALIPAY_PUBLIC_KEY}")
     String ALIPAY_PUBLIC_KEY;
+
+    @Autowired
+    OrderService orderService;
+
+    /**
+     * 模拟支付成功：沙箱收银台不稳定时用本接口代替真实支付，
+     * 走与支付宝回调完全相同的处理逻辑(saveAliPayStatus)
+     */
+    @ApiOperation("模拟支付成功")
+    @GetMapping("/mockpay")
+    @ResponseBody
+    public String mockpay(String payNo) {
+        XcPayRecord payRecord = orderService.getPayRecordByPayno(payNo);
+        if (payRecord == null) {
+            XueChengPlusException.cast("支付记录不存在");
+        }
+        if ("601002".equals(payRecord.getStatus())) {
+            return "该订单已是支付成功状态，无需重复模拟";
+        }
+        PayStatusDto payStatusDto = new PayStatusDto();
+        payStatusDto.setOut_trade_no(payNo);
+        payStatusDto.setTrade_status("TRADE_SUCCESS");
+        payStatusDto.setApp_id(APP_ID);
+        payStatusDto.setTrade_no("MOCK" + System.currentTimeMillis());
+        payStatusDto.setTotal_amount(String.valueOf(payRecord.getTotalPrice()));
+        orderService.saveAliPayStatus(payStatusDto);
+        return "模拟支付成功,订单已更新,请回到支付弹窗点击\"支付完成\"";
+    }
 
 
     @RequestMapping("/alipaytest")

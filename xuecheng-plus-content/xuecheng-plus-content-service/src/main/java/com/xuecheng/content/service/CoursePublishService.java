@@ -37,6 +37,14 @@ public interface CoursePublishService {
     public void publish(Long companyId,Long courseId);
 
 
+    /**
+     * @description 课程下架
+     * @param companyId 机构id
+     * @param courseId 课程id
+     * @return void
+     */
+    public void offline(Long companyId,Long courseId);
+
 
     /**
      * @description 课程静态化
